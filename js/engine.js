@@ -198,11 +198,18 @@
           delete keys[e.code];
           if (up) up(e);
         }
+        /* A key released while another window has focus never sends keyup,
+         * so forget held keys on blur rather than leave one stuck down. */
+        function blur() {
+          Object.keys(keys).forEach(function (k) { delete keys[k]; });
+        }
         window.addEventListener('keydown', kd);
         window.addEventListener('keyup', ku);
+        window.addEventListener('blur', blur);
         own(function () {
           window.removeEventListener('keydown', kd);
           window.removeEventListener('keyup', ku);
+          window.removeEventListener('blur', blur);
         });
       },
 

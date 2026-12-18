@@ -12,7 +12,7 @@ GameHub.register({
     var U = GameHub.util;
 
     var cells = [], occupants = [];
-    var score, misses, streak, timeLeft, running, spawnTimer, upTime;
+    var score, misses, streak, bestStreak, timeLeft, running, spawnTimer, upTime;
 
     var board = api.el('div', 'board');
     board.style.gridTemplateColumns = 'repeat(' + SIZE + ', 92px)';
@@ -36,7 +36,7 @@ GameHub.register({
     api.mount(msg);
 
     function reset() {
-      score = 0; misses = 0; streak = 0;
+      score = 0; misses = 0; streak = 0; bestStreak = 0;
       timeLeft = DURATION;
       spawnTimer = 0;
       upTime = 1.05;
@@ -91,6 +91,7 @@ GameHub.register({
         GameHub.sound.bad();
       } else {
         streak++;
+        bestStreak = Math.max(bestStreak, streak);
         /* Every 3 in a row adds a point of bonus. */
         var pts = 1 + Math.floor(streak / 3);
         score += pts;
@@ -102,7 +103,8 @@ GameHub.register({
 
       cells[idx].textContent = o.kind === 'bomb' ? '💥' : '💫';
       var kept = idx;
-      api.timeout(function () { if (occupants[kept] === o) clear(kept); }, 110);
+      /* Clear the hit marker unless a new mole has popped into the hole. */
+      api.timeout(function () { if (!occupants[kept]) clear(kept); }, 110);
       occupants[idx] = null;
 
       api.hud('Score', score);
@@ -117,7 +119,7 @@ GameHub.register({
         title: "Time's up",
         won: score >= 25,
         score: score,
-        lines: ['Best streak this round: ' + streak, 'Bombs hit: ' + misses],
+        lines: ['Best streak this round: ' + bestStreak, 'Bombs hit: ' + misses],
         buttons: [
           { label: 'Play again', primary: true, onClick: reset },
           { label: 'Hub', onClick: api.exit }

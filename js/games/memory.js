@@ -22,7 +22,7 @@ GameHub.register({
     };
 
     var sizeName = GameHub.store.get('memory:size', '4×4');
-    var cards, els, first, second, busy, moves, found, elapsed, running;
+    var cards, els, first, second, busy, moves, found, elapsed, running, deal = 0;
 
     var bar = api.el('div', 'btn-bar');
     var sizeBtns = {};
@@ -54,6 +54,7 @@ GameHub.register({
     function bestKey() { return 'memory:best:' + sizeName; }
 
     function reset() {
+      deal++;
       var cfg = SIZES[sizeName];
       var faces = U.shuffle(FACES).slice(0, cfg.pairs);
       cards = U.shuffle(faces.concat(faces)).map(function (f) {
@@ -128,10 +129,11 @@ GameHub.register({
 
       /* Mismatch: leave both visible briefly so the player can memorise them. */
       busy = true;
-      var a = first, b = second;
+      var a = first, b = second, d = deal;
       first = second = null;
       GameHub.sound.tone(220, 0.06, 'sawtooth', 0.025);
       api.timeout(function () {
+        if (d !== deal) return;   /* board was re-dealt meanwhile */
         cards[a].open = cards[b].open = false;
         paint(a); paint(b);
         busy = false;

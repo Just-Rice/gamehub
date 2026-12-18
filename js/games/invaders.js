@@ -230,12 +230,16 @@ GameHub.register({
         if (bo.y >= ship.y && bo.y <= ship.y + ship.h &&
             bo.x >= ship.x && bo.x <= ship.x + ship.w) {
           bombs.splice(b, 1);
+          /* loseLife() replaces the bombs array, so stop walking the old one. */
           loseLife();
+          break;
         }
       }
     }
 
     function nextWave() {
+      /* Freeze play behind the overlay so stray bombs can't cost a life. */
+      over = true;
       wave++;
       api.hud('Wave', wave);
       GameHub.sound.win();

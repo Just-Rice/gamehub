@@ -172,7 +172,7 @@ GameHub.register({
       var title, emoji, won = false;
       if (w.player === 'draw') {
         title = 'Draw'; emoji = '🤝';
-        wins.d++;
+        if (mode !== '2p') wins.d++;
         msg.textContent = 'Nobody wins.';
         GameHub.sound.tone(300, 0.2, 'triangle', 0.03);
       } else if (mode === '2p') {

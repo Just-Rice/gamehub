@@ -324,6 +324,9 @@ GameHub.register({
     api.onKey(function (e) {
       var k = e.key;
       if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].indexOf(k) >= 0) e.preventDefault();
+      /* Held keys auto-repeat; only movement may repeat (the loop handles
+       * that itself), never hard drop, rotate, hold or pause. */
+      if (e.repeat) return;
       if (k === 'ArrowLeft' || k === 'a') { move(-1); repeat.left = -0.17; }
       else if (k === 'ArrowRight' || k === 'd') { move(1); repeat.right = -0.17; }
       else if (k === 'ArrowDown' || k === 's') { softDrop(); }

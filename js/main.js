@@ -137,9 +137,14 @@
 
   $('resetBtn').onclick = function () {
     if (!confirm('Clear every saved high score?')) return;
-    GameHub.games.forEach(function (g) {
-      try { localStorage.removeItem('gh:best:' + g.id); } catch (e) {}
-    });
+    /* Per-game bests plus the per-difficulty times, W/L/D records and Wordle
+     * stats. Settings (sound, difficulty, board size, CPU mode) are kept. */
+    var SCORE_KEY = /^gh:(best:|mines:best:|memory:best:|ttt:record$|c4:record$|wordle:stats$)/;
+    try {
+      Object.keys(localStorage).forEach(function (k) {
+        if (SCORE_KEY.test(k)) localStorage.removeItem(k);
+      });
+    } catch (e) {}
     renderGrid();
   };
 

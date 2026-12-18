@@ -199,6 +199,7 @@ GameHub.register({
     reset();
 
     api.onKey(function (e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;   /* browser shortcuts */
       var ch = (e.key || '').toUpperCase();
       if (ch.length === 1 && ch >= 'A' && ch <= 'Z') guess(ch);
     });
