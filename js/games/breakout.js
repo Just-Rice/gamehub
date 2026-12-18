@@ -96,6 +96,8 @@ GameHub.register({
     }
 
     function nextLevel() {
+      /* Stop updating until the next level starts, or this runs every frame. */
+      over = true;
       level++;
       api.hud('Level', level);
       GameHub.sound.win();

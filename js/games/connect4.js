@@ -244,7 +244,7 @@ GameHub.register({
       var title, emoji;
       if (!player) {
         title = 'Draw'; emoji = '🤝';
-        record.d++;
+        if (mode !== '2p') record.d++;
         GameHub.sound.tone(280, 0.2, 'triangle', 0.03);
       } else if (mode === '2p') {
         title = (player === HUMAN ? 'Red' : 'Yellow') + ' wins';

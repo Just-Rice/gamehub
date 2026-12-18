@@ -289,7 +289,10 @@ GameHub.register({
     reset();
 
     api.onKey(function (e) {
-      if (e.key === 'Enter') return submit();
+      if (e.ctrlKey || e.metaKey || e.altKey) return;   /* browser shortcuts */
+      /* preventDefault stops Enter also "clicking" an on-screen key that
+       * still has focus from a mouse click. */
+      if (e.key === 'Enter') { e.preventDefault(); return submit(); }
       if (e.key === 'Backspace') { e.preventDefault(); return backspace(); }
       var ch = (e.key || '').toUpperCase();
       if (ch.length === 1 && ch >= 'A' && ch <= 'Z') type(ch);

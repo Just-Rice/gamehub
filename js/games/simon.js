@@ -75,10 +75,10 @@ GameHub.register({
       nextRound();
     }
 
-    function nextRound() {
+    function nextRound(replay) {
       accepting = false;
       inputIdx = 0;
-      seq.push(U.rand(4));
+      if (!replay) seq.push(U.rand(4));
       round = seq.length;
       api.hud('Round', round);
       msg.innerHTML = 'Watch — <strong>' + round + '</strong> step' + (round > 1 ? 's' : '');
@@ -117,8 +117,11 @@ GameHub.register({
         api.gameOver({
           emoji: '🎵',
           title: 'Wrong pad',
-          score: round,
+          /* Rounds completed: the one just failed doesn't count, and
+           * failing the very first round sets no record. */
+          score: round > 1 ? round - 1 : null,
           scoreLabel: 'Rounds',
+          lines: round > 1 ? [] : ['Rounds: 0'],
           buttons: [
             { label: 'Play again', primary: true, onClick: reset },
             { label: 'Hub', onClick: api.exit }
@@ -129,8 +132,7 @@ GameHub.register({
 
       /* Forgiving mode: replay the same sequence instead of ending the run. */
       msg.innerHTML = '❌ <strong>Not quite</strong> — replaying';
-      seq.pop();
-      api.timeout(nextRound, 1000);
+      api.timeout(function () { nextRound(true); }, 1000);
     }
 
     api.hudInit(['Round', 'Best']);
